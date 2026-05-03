@@ -1,0 +1,135 @@
+{
+  "schema_version": "BDC_PACKET_V2",
+  "case_id": "evidence_bundle_packet_example",
+  "system_name": "ContractClauseClassifier",
+  "task_type": "current_runtime_logical_redesign_decision",
+  "workflow_summary": "A clause classifier that reads paragraphs from a contract and labels each one as boilerplate, indemnity, liability, termination, or other. Used as a preprocessing step before a human reviewer reads the contract.",
+  "primary_objective": "Decide whether the current classifier is supported by evidence for production use as a preprocessing step (with a human still in the loop), or whether the per-class precision needs to come up before deployment.",
+  "functional_decomposition": [
+    {
+      "function": "split_paragraphs",
+      "description": "Split the contract document into paragraph-level units suitable for classification.",
+      "status": "implemented"
+    },
+    {
+      "function": "classify_paragraph",
+      "description": "Classify each paragraph into one of five classes (boilerplate, indemnity, liability, termination, other).",
+      "status": "implemented"
+    },
+    {
+      "function": "aggregate_per_section",
+      "description": "Roll paragraph labels up to section labels for the human reviewer's overview pane.",
+      "status": "implemented"
+    }
+  ],
+  "hard_constraints": [
+    "Never classify a paragraph as anything other than the five declared classes; if confidence is below the calibration threshold, return 'other' rather than guessing.",
+    "Never modify the contract text in any way; classification is read-only."
+  ],
+  "soft_constraints": [
+    "Surface low-confidence classifications visibly to the human reviewer.",
+    "Group consecutive paragraphs of the same class into a single section in the overview."
+  ],
+  "candidate_roles": [
+    {
+      "role_name": "splitter",
+      "source": "measured"
+    },
+    {
+      "role_name": "classifier",
+      "source": "measured_from_raw_traces"
+    },
+    {
+      "role_name": "aggregator",
+      "source": "measured"
+    }
+  ],
+  "tested_variants": [
+    {
+      "variant_id": "A",
+      "name": "classifier_v1.4",
+      "roles": ["splitter", "classifier", "aggregator"],
+      "role_count": 3,
+      "description": "Production classifier v1.4. Trained on 12k labelled paragraphs from 380 historical contracts; deployed to read-only preprocessing for 6 months.",
+      "source": "measured_from_raw_traces",
+      "metrics": {
+        "labelled_paragraphs": 12000,
+        "historical_contracts": 380,
+        "production_traces_paragraphs": 84000,
+        "macro_precision": 0.91,
+        "macro_recall": 0.88,
+        "per_class_precision": {
+          "boilerplate": 0.96,
+          "indemnity": 0.84,
+          "liability": 0.83,
+          "termination": 0.92,
+          "other": 0.97
+        },
+        "low_confidence_other_fallback_rate": 0.07
+      }
+    }
+  ],
+  "quality_targets": {
+    "macro_precision_min": 0.90,
+    "min_per_class_precision": 0.85,
+    "abstain_expected": false
+  },
+  "risk_map": {
+    "highest_risks": [
+      "indemnity_and_liability_per_class_precision_below_target",
+      "training_set_skew_toward_pre_2024_contracts"
+    ],
+    "moderate_risks": [
+      "low_confidence_fallback_creates_silent_other_class_bloat",
+      "section_aggregator_assumes_consecutive_paragraphs"
+    ]
+  },
+  "document_families": [
+    {
+      "family_id": "saas_master_agreements",
+      "training_share": 0.41,
+      "production_share": 0.55,
+      "notes": "Over-represented in production traffic relative to training set."
+    },
+    {
+      "family_id": "vendor_terms_amendments",
+      "training_share": 0.22,
+      "production_share": 0.13,
+      "notes": "Under-represented in production traffic relative to training set."
+    },
+    {
+      "family_id": "nda_only",
+      "training_share": 0.18,
+      "production_share": 0.10,
+      "notes": "Stable distribution."
+    },
+    {
+      "family_id": "other_misc",
+      "training_share": 0.19,
+      "production_share": 0.22,
+      "notes": "Catch-all bucket; precision tends to be lower here."
+    }
+  ],
+  "failure_examples": [
+    {
+      "example_id": "fx_01",
+      "description": "Indemnity clauses that include a 'subject to applicable law' qualifier are sometimes classified as boilerplate, especially when the qualifier appears at paragraph start.",
+      "frequency_estimate": "approx 8% of indemnity errors in production traces"
+    },
+    {
+      "example_id": "fx_02",
+      "description": "Termination clauses that combine notice-period and material-breach language can be split incorrectly by the splitter, producing two short paragraphs that classify inconsistently.",
+      "frequency_estimate": "approx 4% of termination errors in production traces"
+    }
+  ],
+  "open_questions": [
+    "Will the per-class precision for indemnity and liability come up to 0.85 with the planned 2024-2026 contract refresh, or is the gap structural?",
+    "Should the aggregator role enforce confidence-aware grouping rather than just consecutive-class grouping?",
+    "What is the right confidence threshold for the 'low-confidence -> other' fallback so the 'other' class does not silently bloat?"
+  ],
+  "known_implementation_limits": [
+    "Training distribution is biased toward pre-2024 contracts; production distribution has shifted toward saas_master_agreements.",
+    "Splitter assumes paragraph boundaries align with semantic boundaries; multi-clause paragraphs degrade classifier input quality.",
+    "Aggregator does not surface intra-section confidence variance to the reviewer's UI."
+  ]
+}

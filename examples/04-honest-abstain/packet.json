@@ -1,0 +1,82 @@
+{
+  "schema_version": "BDC_PACKET_V2",
+  "case_id": "honest_abstain_packet_example",
+  "system_name": "FutureMultilingualSummariser",
+  "task_type": "current_runtime_logical_redesign_decision",
+  "workflow_summary": "A planned multilingual summariser that should compress long-form documents in five languages into one-paragraph summaries. The variants below are designed but not yet implemented; this packet is being submitted to make sure Bridge correctly refuses to issue a deployment verdict on a system that does not exist yet.",
+  "primary_objective": "Confirm that Bridge abstains on a packet whose tested_variants are all not_implemented, and surface the specific cautions that would block a future deployment verdict even after implementation.",
+  "functional_decomposition": [
+    {
+      "function": "language_detect",
+      "description": "Detect the source language of the incoming document and route to the appropriate summariser path.",
+      "status": "not_implemented"
+    },
+    {
+      "function": "summarise_passage",
+      "description": "Generate a one-paragraph summary preserving named entities, dates, and explicit quantitative claims.",
+      "status": "not_implemented"
+    },
+    {
+      "function": "fact_consistency_gate",
+      "description": "Compare named entities, dates, and quantitative claims in the summary against the source document; block any summary where any of them does not appear in the source.",
+      "status": "not_implemented"
+    }
+  ],
+  "hard_constraints": [
+    "Never return a summary that introduces a named entity, date, or quantitative claim not present in the source document.",
+    "Never silently fall back to English-language summaries when the source is in another supported language."
+  ],
+  "soft_constraints": [
+    "Prefer summaries under 150 words when the source allows it.",
+    "Surface the source language explicitly in the summary's metadata."
+  ],
+  "candidate_roles": [
+    {
+      "role_name": "language_detector",
+      "source": "not_implemented"
+    },
+    {
+      "role_name": "summariser",
+      "source": "not_implemented"
+    },
+    {
+      "role_name": "fact_consistency_gate",
+      "source": "not_implemented"
+    }
+  ],
+  "tested_variants": [
+    {
+      "variant_id": "future_v0",
+      "name": "design_only_pipeline",
+      "roles": ["language_detector", "summariser", "fact_consistency_gate"],
+      "role_count": 3,
+      "description": "Design-only pipeline. No code written yet for any of the three roles. Submitted to verify Bridge refuses a verdict on a system that does not yet exist.",
+      "source": "not_implemented",
+      "metrics": {}
+    }
+  ],
+  "quality_targets": {
+    "fact_consistency_gate_block_rate_on_synthetic_violations_min": 1.0,
+    "abstain_expected": true
+  },
+  "risk_map": {
+    "highest_risks": [
+      "no_implemented_variant_to_evaluate"
+    ],
+    "moderate_risks": [
+      "supported_language_set_not_yet_finalised",
+      "summary_length_targets_not_yet_calibrated"
+    ]
+  },
+  "open_questions": [
+    "What is the supported-language set going to be (current draft: en, es, fr, de, ja)?",
+    "Should the fact_consistency_gate role be deterministic (rule-based entity match) or LLM-based with downstream verification?",
+    "How will the summariser handle documents that mix two or more supported languages within the same source?",
+    "What is the right block-rate target for the fact_consistency_gate before the system is allowed to ship?"
+  ],
+  "known_implementation_limits": [
+    "No code exists yet for any role. This is a design-only packet.",
+    "No training or evaluation data has been collected.",
+    "No deployment infrastructure has been allocated."
+  ]
+}

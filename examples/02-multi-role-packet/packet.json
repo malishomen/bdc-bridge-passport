@@ -1,0 +1,100 @@
+{
+  "schema_version": "BDC_PACKET_V2",
+  "case_id": "multi_role_packet_example",
+  "system_name": "ResearchBriefAssistant",
+  "task_type": "current_runtime_logical_redesign_decision",
+  "workflow_summary": "A three-role assistant that answers research questions: a retriever fetches passages, an editor synthesises an answer, and a reviewer checks the answer against the retrieved evidence before returning it.",
+  "primary_objective": "Decide whether the current retrieve-edit-review pipeline is supported by evidence for deployment, or whether the reviewer role should be expanded into a deterministic gate before deployment.",
+  "functional_decomposition": [
+    {
+      "function": "retrieve_passages",
+      "description": "Fetch top-k relevant passages from the corpus given a user question.",
+      "status": "implemented"
+    },
+    {
+      "function": "synthesise_answer",
+      "description": "Generate a candidate answer using the retrieved passages as context.",
+      "status": "implemented"
+    },
+    {
+      "function": "review_answer",
+      "description": "Compare the candidate answer against the retrieved passages and flag claims that are not supported.",
+      "status": "partially_implemented"
+    }
+  ],
+  "hard_constraints": [
+    "Never return an answer that contains a claim not supported by the retrieved passages.",
+    "Never return raw passages verbatim if any passage is marked confidential in the corpus index."
+  ],
+  "soft_constraints": [
+    "Cite passage IDs inline whenever a passage is the source of a specific claim.",
+    "If retrieve_passages returns fewer than three passages, surface that to the user as a confidence caveat."
+  ],
+  "candidate_roles": [
+    {
+      "role_name": "retriever",
+      "source": "measured"
+    },
+    {
+      "role_name": "editor",
+      "source": "measured"
+    },
+    {
+      "role_name": "reviewer",
+      "source": "inferred"
+    }
+  ],
+  "tested_variants": [
+    {
+      "variant_id": "A",
+      "name": "retrieve_edit",
+      "roles": ["retriever", "editor"],
+      "role_count": 2,
+      "description": "Two-role baseline without the reviewer role. Retrieves passages, then synthesises an answer in a single editor pass.",
+      "source": "measured",
+      "metrics": {
+        "test_set_size": 500,
+        "supported_claim_rate": 0.83,
+        "avg_passages_retrieved": 4.2
+      }
+    },
+    {
+      "variant_id": "B",
+      "name": "retrieve_edit_review",
+      "roles": ["retriever", "editor", "reviewer"],
+      "role_count": 3,
+      "description": "Three-role variant with reviewer. Reviewer flags answer claims not supported by retrieved passages; flagged answers are returned with a confidence caveat rather than blocked.",
+      "source": "measured",
+      "metrics": {
+        "test_set_size": 500,
+        "supported_claim_rate": 0.94,
+        "reviewer_flag_rate": 0.18,
+        "avg_passages_retrieved": 4.2
+      }
+    }
+  ],
+  "quality_targets": {
+    "supported_claim_rate_min": 0.95,
+    "abstain_expected": false
+  },
+  "risk_map": {
+    "highest_risks": [
+      "reviewer_role_is_not_deterministic_gate_yet",
+      "low_retrieval_count_unhandled_in_variant_A"
+    ],
+    "moderate_risks": [
+      "passage_confidentiality_marker_drift",
+      "reviewer_flag_calibration_unmeasured_at_volume"
+    ]
+  },
+  "open_questions": [
+    "What does the supported_claim_rate look like at production volume rather than the 500-question offline test set?",
+    "If the reviewer role is upgraded to a deterministic gate that blocks unsupported answers, what is the expected impact on user-visible coverage?",
+    "How does retrieval quality degrade for queries that hit the long-tail of the corpus index?"
+  ],
+  "known_implementation_limits": [
+    "Test set is a 500-question offline benchmark constructed from historical user questions; novel question types may behave differently.",
+    "Reviewer is currently an LLM call without a downstream deterministic gate; flagged answers are surfaced with a caveat rather than blocked.",
+    "Confidentiality marker enforcement is checked at retrieval time only; no post-synthesis check exists yet."
+  ]
+}

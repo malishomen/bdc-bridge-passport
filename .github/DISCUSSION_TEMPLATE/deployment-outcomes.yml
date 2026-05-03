@@ -1,0 +1,105 @@
+title: "[outcome] "
+labels: ["deployment-outcome"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Read first — this discussion is PUBLIC
+
+        - **GitHub Discussions are public the moment they are submitted.** Anything you paste here is immediately readable by anyone on the internet and indexed by search engines.
+        - **This template supports `Level 1` (anonymised summary) and `Level 2` (attributed case) only.** If you want to share a Level 0 (private) outcome thread, do **not** use this discussion — email the operator at [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com) instead. See [`CONTRIBUTING.md`](https://github.com/malishomen/bdc-bridge-passport/blob/main/CONTRIBUTING.md#1-deployment-outcome-reports) for the full route table.
+        - Use this template for outcomes still **unfolding** where you want a longer-form thread for context, follow-up, or evolving observations. For one-shot reports use the [`Deployment outcome share`](https://github.com/malishomen/bdc-bridge-passport/issues/new?template=deployment-outcome-share.yml) issue template instead — same public-only constraint applies.
+        - You may change your consent level (between Level 1 and Level 2) or withdraw the thread entirely at any time. Withdrawal removes the content; the discussion stays visible as a record that something was withdrawn.
+
+        **For conflict-of-interest cases (financial or operational relationship with BDC Bridge): the Level 0 / email route is mandatory. Do not use this public surface for COI cases.**
+
+  - type: input
+    id: case_label
+    attributes:
+      label: Short case label (no identifying info)
+      description: A short, non-identifying label for this thread, used for cross-reference. Examples — "policy-gate-replay-vs-prod", "multi-role-retrieval-pilot", "evidence-bundle-classifier-rollout". Do not use real product names or customer names.
+      placeholder: "policy-gate-replay-vs-prod"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Current stage
+      description: Where you are in the deployment timeline.
+      options:
+        - "pre-deploy (verdict received, decision pending)"
+        - "deploy in progress (rolling out / staged)"
+        - "post-deploy (live, observing outcomes)"
+        - "post-deploy (winding down / migrated)"
+        - "abstained / not deploying (verdict bounded out)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: opening_context
+    attributes:
+      label: Opening context
+      description: |
+        3-6 sentences. The verdict you received (or that the packet was on `tier0` placeholder), the decision you made, what you are currently observing.
+
+        **Reminder: this is public.** Do not include identifying information about real customers, employees, or proprietary architecture. If the honest context cannot be told without identifying information, use the Level 0 / email route instead.
+      placeholder: |
+        Submitted a packet for a two-role policy-gate workflow on full evaluator tier; received `guarded / 0.71` with cautions about offline-replay scope. Decided to deploy as a staged 5% rollout with a runtime monitor. Currently 2 weeks into the staged window; flagging-rate matches the offline replay within 1.5 percentage points.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: consent_level_proposal
+    attributes:
+      label: Consent level for this thread
+      description: |
+        Per `CONTRIBUTING.md`. **This public surface supports Level 1 and Level 2 only. For Level 0, email [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com) — do not use this discussion.**
+      options:
+        - "Level 1 — anonymised summary may be published"
+        - "Level 2 — attributed thread (specify attribution in body)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: redaction_or_attribution
+    attributes:
+      label: Redaction or attribution notes (optional)
+      description: |
+        For Level 1, name anything you want extra-redacted from the anonymised summary. For Level 2, write the exact attribution text you want included on any public artefact derived from this thread.
+
+        **Reminder: this field is public.** If the note itself needs to stay private, send it via email instead.
+      placeholder: |
+        For Level 2: "Submitted by [Your Name / Project], shipping [domain]. Project link: [URL]."
+        For Level 1: "Please redact the staged-rollout percentages even from the anonymised summary."
+    validations:
+      required: false
+
+  - type: textarea
+    id: open_questions_for_thread
+    attributes:
+      label: Open questions you want the thread to track
+      description: What you do not yet know but expect the deployment timeline to clarify. Helps anyone reading the thread know what signals to watch for.
+      placeholder: |
+        - Will flagging-rate stay within 2 pp of replay through the 90-day window?
+        - Is there a per-language drift the offline replay missed?
+        - When the rollout reaches 50%, does the deterministic gate's latency become a deployment blocker?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      description: Required.
+      options:
+        - label: I understand that this discussion is PUBLIC and that everything I have entered above will be immediately readable by anyone on the internet.
+          required: true
+        - label: I am not soft-pedalling the outcome to fit a narrative. The current stage and observations described above are accurate as I observe them.
+          required: true
+        - label: If there is any financial or operational relationship between me and BDC Bridge or its operator, I am NOT using this public discussion — I am routing via email instead. (If there is no such relationship, this is automatically satisfied.)
+          required: true
+        - label: I have removed identifying information about real customers, employees, or proprietary architecture from every field above.
+          required: true
+        - label: I understand the consent level on this thread can be changed (Level 1 ↔ Level 2) or withdrawn at any time without justification.
+          required: true

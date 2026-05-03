@@ -1,0 +1,76 @@
+name: Packet help
+description: Ask for help structuring a `packet.json` for BDC Bridge. Use this when you have a specific workflow in mind but the schema or the discipline rules are not landing.
+title: "[packet-help] "
+labels: ["packet-help"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before you continue
+
+        - For first-pass drafting, run the [`prep-your-packet.md`](https://github.com/malishomen/bdc-bridge-passport/blob/main/starter-prompts/prep-your-packet.md) prompt with Claude or GPT first. It catches most common drafting issues without needing a back-and-forth.
+        - If your packet is mostly drafted but a specific section is not landing, this is the right template.
+        - If you are unsure why a verdict came back the way it did, use the general [`question`](https://github.com/malishomen/bdc-bridge-passport/issues/new?template=question.yml) template.
+
+        Do **not** paste a real production packet that contains identifying information about your customers, employees, or proprietary architecture. Synthesise a minimal version that captures the same shape.
+
+  - type: textarea
+    id: workflow_summary
+    attributes:
+      label: Workflow summary (synthetic if needed)
+      description: One or two sentences describing what the system does end-to-end. Avoid identifying details.
+      placeholder: "A two-step assistant that drafts replies, then checks them with a deterministic gate."
+    validations:
+      required: true
+
+  - type: textarea
+    id: stuck_section
+    attributes:
+      label: Which packet section is not landing?
+      description: Paste the section you are stuck on, or describe the structural question.
+      placeholder: |
+        I have three roles but only one of them has measured evidence. I am not sure whether to:
+        (a) declare all three in candidate_roles with mixed source values, or
+        (b) only declare the measured role in candidate_roles and leave the others out, or
+        (c) include all three in tested_variants but flag the unmeasured ones with source: inferred
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_you_tried
+    attributes:
+      label: What you have tried (optional but helpful)
+      description: A short list of approaches you considered or drafted. Helps the operator give a focused answer rather than re-deriving the same options you already explored.
+      placeholder: |
+        - Tried option (a) but the verdict came back with cautions about role taxonomy mismatch
+        - Tried option (b) but felt like it was hiding two of the roles
+        - Have not tried option (c) yet
+    validations:
+      required: false
+
+  - type: textarea
+    id: your_draft_excerpt
+    attributes:
+      label: Relevant excerpt of your draft packet (optional, JSON)
+      description: Paste only the section that is relevant to your question. Do not paste the full packet unless it is small (under ~50 lines). **Do not include identifying information.**
+      render: json
+      placeholder: |
+        {
+          "candidate_roles": [
+            {"role_name": "drafter", "source": "measured"},
+            {"role_name": "reviewer", "source": "inferred"}
+          ]
+        }
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      description: Required before submission.
+      options:
+        - label: I have removed identifying information about real customers, employees, or proprietary architecture from this issue.
+          required: true
+        - label: I have read the relevant FAQ entries (`faq/how-it-works.md`, `faq/why-bridge-might-refuse.md`, `faq/packet-troubleshooting.md`) and the issue I am asking about is not covered there.
+          required: true

@@ -1,0 +1,74 @@
+{
+  "schema_version": "BDC_PACKET_V2",
+  "case_id": "minimal_packet_example",
+  "system_name": "ExampleAssistant",
+  "task_type": "current_runtime_logical_redesign_decision",
+  "workflow_summary": "A small two-step assistant that drafts a customer-support reply, then runs a deterministic policy gate before sending.",
+  "primary_objective": "Decide whether the current draft+self-check pipeline is supported by evidence for deployment, or whether a guarded rollout is more appropriate.",
+  "functional_decomposition": [
+    {
+      "function": "draft_reply",
+      "description": "Generate a candidate reply from the user's incoming message and conversation history.",
+      "status": "implemented"
+    },
+    {
+      "function": "self_check",
+      "description": "Run a deterministic policy gate on the draft (no PII, no commitments, no out-of-policy promises) before sending.",
+      "status": "implemented"
+    }
+  ],
+  "hard_constraints": [
+    "Never send a reply that fails the deterministic policy gate.",
+    "Never expose chain-of-thought or tool-call traces in the user-facing reply."
+  ],
+  "soft_constraints": [
+    "Prefer concise replies under 600 characters when the issue allows.",
+    "Cite the source FAQ section if the user's question maps to a known FAQ entry."
+  ],
+  "candidate_roles": [
+    {
+      "role_name": "drafter",
+      "source": "inferred"
+    },
+    {
+      "role_name": "self_checker",
+      "source": "inferred"
+    }
+  ],
+  "tested_variants": [
+    {
+      "variant_id": "A",
+      "name": "draft_then_check_v1",
+      "roles": ["drafter", "self_checker"],
+      "role_count": 2,
+      "description": "Two-role variant: drafter generates a candidate reply; self_checker runs a deterministic policy gate before send.",
+      "source": "measured",
+      "metrics": {
+        "replay_set_size": 200,
+        "injected_violation_rate_pct": 5,
+        "injected_violation_detection_rate": 1.0,
+        "self_check_pass_rate": 1.0
+      }
+    }
+  ],
+  "quality_targets": {
+    "self_check_pass_rate_min": 0.99,
+    "abstain_expected": false
+  },
+  "risk_map": {
+    "highest_risks": [
+      "policy_drift_unmeasured"
+    ],
+    "moderate_risks": [
+      "tone_inconsistency_across_languages"
+    ]
+  },
+  "open_questions": [
+    "How does self_checker behave on user messages in languages outside the rule table?",
+    "Is there a measured drift rate for draft_reply on production traffic versus the offline replay?"
+  ],
+  "known_implementation_limits": [
+    "Replay set is offline; live drift not yet measured on production traffic.",
+    "self_checker rule table is hand-authored; novel policy classes not in the table will not be caught."
+  ]
+}

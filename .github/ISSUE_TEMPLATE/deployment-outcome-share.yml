@@ -1,0 +1,137 @@
+name: Deployment outcome share (Level 1 or Level 2 only)
+description: Voluntarily share what actually happened after you submitted a packet to BDC Bridge and made a deployment decision, AT A PUBLIC CONSENT LEVEL ONLY. For Level 0 (private), email the operator instead — this form is public.
+title: "[outcome] "
+labels: ["deployment-outcome", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Read first — this form is PUBLIC
+
+        - **GitHub Issues are public the moment they are submitted.** Anything you paste here — including text in any field below — is immediately readable by anyone with internet access and is indexed by search engines.
+        - **This form supports `Level 1` (anonymised summary) and `Level 2` (attributed case) only.** If you want to share a Level 0 (private) outcome, do **not** use this form — email the operator at [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com) instead. See [`CONTRIBUTING.md`](https://github.com/malishomen/bdc-bridge-passport/blob/main/CONTRIBUTING.md#1-deployment-outcome-reports) for the full route table.
+        - This form is for outcomes after a real Bridge submission and a real deployment decision. If you have not done both, this is the wrong template.
+        - You may change your consent level (between Level 1 and Level 2) or withdraw the report entirely at any time after submission. Withdrawal removes the report content; the issue itself stays visible as a record that something was withdrawn.
+        - Outcomes that **contradict** the Bridge verdict are the most valuable data points. Honesty matters more than narrative.
+
+        **For conflict-of-interest cases (financial or operational relationship with BDC Bridge): the Level 0 / email route is mandatory. Do not use this public form for COI cases.**
+
+  - type: input
+    id: request_id
+    attributes:
+      label: Bridge request ID
+      description: The `run_...` identifier returned by Bridge after submission. Optional but strongly preferred — it lets the verdict be looked up against the recorded packet without you re-describing it.
+      placeholder: "run_..."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: verdict_received
+    attributes:
+      label: Verdict Bridge returned
+      description: Which of the four outcomes did the evaluator return on your packet? If you saw a `tier0` placeholder verdict, select "other / not sure" and explain in the outcome field below.
+      options:
+        - trustworthy
+        - guarded
+        - untrustworthy
+        - abstention (insufficient evidence)
+        - other / not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment_decision
+    attributes:
+      label: Your deployment decision
+      description: After receiving the verdict, what did you actually do?
+      options:
+        - deployed (full)
+        - deployed (partial / staged rollout)
+        - deferred (deployment postponed pending more evidence)
+        - refused (deployment cancelled)
+        - other / hard to categorise
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_outcome
+    attributes:
+      label: What actually happened
+      description: |
+        Plain-English description of the outcome. If something went wrong because of the *deployment context* rather than because of Bridge's verdict, say so — that distinction is research signal.
+
+        **Reminder: this is public.** Do not include identifying information about real customers, employees, or proprietary architecture. If the honest outcome cannot be told without identifying information, use the Level 0 / email route instead.
+      placeholder: |
+        What worked, what did not, what surprised you, and (most importantly) whether the actual outcome supported or contradicted Bridge's verdict.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: outcome_alignment
+    attributes:
+      label: Did the outcome match the verdict?
+      description: |
+        - "matched" — outcome supports the verdict
+        - "contradicted" — outcome contradicts the verdict (these are the most valuable)
+        - "ambiguous" — cannot be cleanly categorised; explain in the previous field
+      options:
+        - matched
+        - contradicted
+        - ambiguous
+    validations:
+      required: true
+
+  - type: dropdown
+    id: consent_level
+    attributes:
+      label: Consent level for this report
+      description: |
+        `CONTRIBUTING.md` is the master contract; the short summary below is just to help you choose. **This public form supports Level 1 and Level 2 only. For Level 0, email [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com) — do not use this form.**
+
+        - **Level 1 (anonymised summary):** a short structured summary is published in the public claim atlas without identifying metadata.
+        - **Level 2 (attributed case):** the case is published with attribution as specified in the next field.
+      options:
+        - "Level 1 — anonymised summary"
+        - "Level 2 — attributed case"
+    validations:
+      required: true
+
+  - type: textarea
+    id: attribution_text
+    attributes:
+      label: Attribution text (Level 2 only)
+      description: If and only if you chose Level 2, write here exactly the attribution text you want published — name, project, domain, links. Leave empty for Level 1.
+      placeholder: |
+        Example for Level 2:
+        "Submitted by [Your Name / Project Name], shipping [domain]. Project link: [URL]."
+    validations:
+      required: false
+
+  - type: textarea
+    id: redaction_request
+    attributes:
+      label: Redaction or context notes (optional)
+      description: |
+        Anything you want flagged or redacted from the public anonymised summary (Level 1), anything time-sensitive, anything the operator should know before reading the report.
+
+        **Reminder: this field is public.** If the note itself needs to stay private, send it via email instead.
+      placeholder: "e.g., 'Please redact the staged-rollout percentages even from the anonymised summary.'"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: honesty_checks
+    attributes:
+      label: Honesty checks
+      description: Required before submission.
+      options:
+        - label: I understand that this form is PUBLIC and that everything I have entered above will be immediately readable by anyone on the internet.
+          required: true
+        - label: I am reporting the actual outcome, not a softened or narrative-fitted version.
+          required: true
+        - label: If there is any financial or operational relationship between me and BDC Bridge or its operator, I am NOT using this public form — I am routing via email instead. (If there is no such relationship, this is automatically satisfied.)
+          required: true
+        - label: I have removed identifying information about real customers, employees, or proprietary architecture from every field above.
+          required: true
+        - label: I understand I may withdraw or change the consent level (Level 1 ↔ Level 2) on this report at any time without justification.
+          required: true

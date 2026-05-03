@@ -1,0 +1,40 @@
+name: General question
+description: Ask a question that does not fit the deployment-outcome or packet-help templates. Examples: clarifications about Bridge behaviour, FAQ improvements, repo navigation help.
+title: "[question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before you continue
+
+        - For questions about a deployment outcome you observed, use the [`Deployment outcome share`](https://github.com/malishomen/bdc-bridge-passport/issues/new?template=deployment-outcome-share.yml) template.
+        - For help drafting a packet that Bridge will accept, use the [`Packet help`](https://github.com/malishomen/bdc-bridge-passport/issues/new?template=packet-help.yml) template.
+        - For longer-form discussion or threads where the question may evolve, consider using [Discussions](https://github.com/malishomen/bdc-bridge-passport/discussions) instead of an issue.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Plain-English question. Keep it focused — one question per issue produces a more useful answer than a list.
+      placeholder: "How does Bridge handle a packet that has multiple tested_variants but only one has measured evidence?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context (optional)
+      description: What you were doing when the question came up — a packet you were drafting, a verdict you received, a workflow you are evaluating, etc. Helps the operator give a useful answer rather than a generic one.
+      placeholder: "I am drafting a packet for a multi-step retrieval pipeline; one variant has 500-question replay evidence and the other variant has only design-stage notes."
+    validations:
+      required: false
+
+  - type: input
+    id: relevant_doc
+    attributes:
+      label: Did you read a relevant doc and find it incomplete? (optional)
+      description: If a specific FAQ, example, or starter prompt did not answer your question, naming it helps the operator decide whether the doc itself needs to be improved.
+      placeholder: "faq/why-bridge-might-refuse.md — case 2 (evidence claims that do not match metrics) but not clear on what 'do not match' actually catches"
+    validations:
+      required: false
