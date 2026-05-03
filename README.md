@@ -21,15 +21,42 @@ This repo is the *product passport*. The broader research line lives separately 
 
 ---
 
-## Five-minute start
+## Two paths into Bridge — pick the one that matches your readiness
 
-1. Read [`faq/what-is-bridge.md`](faq/what-is-bridge.md) — three short paragraphs on what Bridge does and why.
-2. Open [`examples/01-minimal-packet/`](examples/01-minimal-packet/) and look at `packet.json`. Six fields, ~20 lines.
-3. Use [`starter-prompts/prep-your-packet.md`](starter-prompts/prep-your-packet.md) with Claude or GPT to convert your own project into the same shape.
-4. Create an account at **[bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup)** and submit your packet. Optional context intake is available at [`/request-access`](https://bridge.bdc-hive.com/request-access). You will receive a request ID and, after evaluation, a verdict.
-5. Read [`starter-prompts/interpret-the-verdict.md`](starter-prompts/interpret-the-verdict.md) before acting on the result.
+Bridge has two distinct entry surfaces. Both are documented in this repo; each fits a different stage of evaluation readiness.
+
+### Path A — Instant preflight (no account, ~30 seconds)
+
+For: casual triage, "is Bridge even the right tool for my workflow?", first-time visitors.
+
+1. Go to **[bridge.bdc-hive.com](https://bridge.bdc-hive.com)** and click **"Start instant preflight"** (or go directly to `/request-access`).
+2. Paste a short brief about your AI workflow, or attach one file (JSON / CSV / MD / TXT / YAML / PDF / ZIP, up to 10 MB).
+3. You receive a **starter package**: an `Evidence basis` (Brief only / Brief + file / Full packet), a `Specificity` rating (Low / Medium / High), an `Action confidence` coaching note, and three **starter architecture variants** (`Lean` / `Balanced` / `Guarded`) with one recommended.
+4. Optional: answer up to three clarification questions to sharpen the recommendation.
+
+The instant preflight is a coaching-and-triage surface. It is **not** the formal architecture verdict — it is the conversation that gets you ready to submit a real packet.
+
+### Path B — Formal packet evaluation (account required, full `BDC_PACKET_V2` schema)
+
+For: real deployment decisions, repeatable verdicts, integration into a CI pipeline.
+
+1. Read [`faq/what-is-bridge.md`](faq/what-is-bridge.md) — three short paragraphs on what Bridge evaluates and why.
+2. Open [`examples/01-minimal-packet/`](examples/01-minimal-packet/) and look at `packet.json`. The full `BDC_PACKET_V2` schema, ~50 lines, demonstrating the required fields.
+3. Use [`starter-prompts/prep-your-packet.md`](starter-prompts/prep-your-packet.md) with Claude or GPT to convert your own project into the same shape. The starter prompt also documents the **API contract** for `POST /v1/runs` (with the `input_data.packet_inline.packet_json` wrapper and a curl example).
+4. Create an account at **[bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup)** (free beta — full access after email verification).
+5. Submit your packet via `POST /v1/runs` with your API token. You will receive a `run_id`; poll `GET /v1/runs/{run_id}/result` for the structured `RunResultResponse`.
+6. Read [`starter-prompts/interpret-the-verdict.md`](starter-prompts/interpret-the-verdict.md) before acting on the result.
+
+The formal evaluation returns a structured verdict with `evaluation_mode`, `trust_class` (`trustworthy / guarded / untrustworthy / advisory`), `confidence_score`, `cautions`, `bounded_explanation`, and `non_claim`. This is the surface most of this repo (examples, FAQ, starter prompts) is written for.
 
 If you get stuck: [open a Discussion](https://github.com/malishomen/bdc-bridge-passport/discussions) or check [`faq/packet-troubleshooting.md`](faq/packet-troubleshooting.md).
+
+### Vocabulary note — `Guarded` appears in both surfaces with different meanings
+
+- **In the instant preflight:** `Guarded` is the name of one of three **starter architecture variants** (alongside `Lean` and `Balanced`) — a recommended pattern for how to *structure* your evaluation.
+- **In the formal API verdict:** `guarded` is one of four **trust classes** (alongside `trustworthy`, `untrustworthy`, `advisory`) — the *result* of the evaluator on a submitted packet.
+
+Same word, different layers. Read context.
 
 ---
 
@@ -97,7 +124,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full contract — route table, 
 
 This repository is versioned. Examples, prompts, and FAQs may evolve as Bridge does; breaking changes to packet structure are noted in [`CHANGELOG.md`](CHANGELOG.md). Pin to a tagged release if you are scripting against the example formats.
 
-Current status: **v0.1.0 ready to tag** — all pre-release gates passed. L0 pipeline smoke and L1 verdict smoke both confirmed against the live `bridge.bdc-hive.com` evaluator on 2026-05-03. The example READMEs document the *actual* evaluator response on each synthetic packet (an honest `untrustworthy + insufficient_empirical_evidence` shape, not aspirational predictions) and link to the API contract documentation in [`starter-prompts/prep-your-packet.md`](starter-prompts/prep-your-packet.md).
+Current status: **v0.1.1 ready to tag** — `v0.1.0` shipped on 2026-05-03 covering the formal packet evaluation surface; `v0.1.1` adds explicit documentation of the *instant preflight* surface at `/request-access` after a live browser walkthrough confirmed the public landing page promotes that path as the primary CTA. See [`CHANGELOG.md`](CHANGELOG.md) for the full v0.1.1 change set. Both releases verified end-to-end against `bridge.bdc-hive.com`.
 
 ---
 

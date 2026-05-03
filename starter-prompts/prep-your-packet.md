@@ -1,8 +1,10 @@
 # Starter prompt — Prep your packet
 
-A prompt template for Claude or GPT that converts your project description into a draft `packet.json` for BDC Bridge submission.
+A prompt template for Claude or GPT that converts your project description into a draft `packet.json` for **the formal packet evaluation surface** of BDC Bridge (account-based `POST /v1/runs` API).
 
-The prompt is opinionated: it asks the assistant to be honest about evidence limits, not to invent measured variants, and to surface open questions instead of papering over them. That alignment matters — a packet drafted to flatter the system is a packet that will receive a `guarded` or `untrustworthy` verdict from Bridge anyway, and you will have spent the round trip for nothing.
+> If you do not yet have a real workflow with measured metrics — start with the **instant preflight** at [bridge.bdc-hive.com](https://bridge.bdc-hive.com) → "Start instant preflight" instead. That surface accepts a paste-text brief or a single file (no account, no formal schema) and returns a starter package with three architecture variants (`Lean` / `Balanced` / `Guarded`) plus clarification questions. The starter package is *triage and coaching*, not a verdict. Once you have used the preflight to land on the right architecture variant and start collecting real metrics, come back here for the formal packet.
+
+The prompt below is opinionated: it asks the assistant to be honest about evidence limits, not to invent measured variants, and to surface open questions instead of papering over them. That alignment matters — a packet drafted to flatter the formal evaluator is a packet that will receive an `untrustworthy + insufficient_empirical_evidence` response anyway, and you will have spent the round trip for nothing.
 
 ---
 

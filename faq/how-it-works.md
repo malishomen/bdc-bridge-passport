@@ -1,6 +1,6 @@
 # How BDC Bridge works
 
-Five short paragraphs. Anything not here is in the public claim atlas at [bridge.bdc-hive.com/how-it-works](https://bridge.bdc-hive.com/how-it-works) or in the broader research-contour reference at [bdc-hive.com](https://bdc-hive.com).
+Five short paragraphs covering the **formal packet evaluation** surface (the structured verdict path). For the **instant preflight** surface (no-account triage with brief or one file), see [`pricing-and-access.md`](pricing-and-access.md). Anything not here is in the public claim atlas at [bridge.bdc-hive.com/how-it-works](https://bridge.bdc-hive.com/how-it-works) or in the broader research-contour reference at [bdc-hive.com](https://bdc-hive.com).
 
 ---
 

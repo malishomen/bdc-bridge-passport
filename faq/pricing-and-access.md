@@ -17,14 +17,41 @@ Two reasons:
 
 Both reasons are time-bounded. When the calibration surface is wider and the case base is broader, paid tiers become a reasonable conversation. Until then, free is the integrity-preserving default.
 
-## How access works
+## How access works — two surfaces, one service
 
-1. Create an account at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup).
-2. Submit a packet through the authenticated flow.
-3. Optional: use [`/request-access`](https://bridge.bdc-hive.com/request-access) for a separate context-intake step before submitting a full packet (useful when the workflow needs more setup conversation than the standard packet shape supports).
-4. Receive a request ID, then a verdict.
+Bridge has two distinct entry points. Both are free; they fit different stages of evaluation readiness.
 
-There is no paid waitlist or paid skip-the-queue, and there is no enterprise-tier early access. **Full-evaluator access may require account elevation** — see the next section.
+### Surface 1 — Instant preflight (no account)
+
+For casual triage and first-time visitors:
+
+1. Go to **[bridge.bdc-hive.com](https://bridge.bdc-hive.com)** and click **"Start instant preflight"**, or go directly to [`/request-access`](https://bridge.bdc-hive.com/request-access).
+2. Enter your email + a project name; paste a brief or attach one file (JSON / CSV / MD / TXT / YAML / PDF / ZIP, up to 10 MB).
+3. You receive a `req-...` ID and a starter package: `Evidence basis`, `Specificity` rating, `Action confidence` coaching note, and three starter architecture variants (`Lean` / `Balanced` / `Guarded`) with one recommended.
+4. The page is reopenable later via `/request-status/{req-id}`.
+
+Privacy notice (verbatim from the instant-preflight page): *"The brief, prompts, and supporting materials you provide in this onboarding flow are used only to understand your system, prepare your Bridge-compatible contour, and help configure your current session. On the BDC onboarding side, session data is temporary and is not retained as a long-term customer knowledge base. We do not use your brief or supporting materials to train external models. If a later Bridge run requires a formal evaluation packet, that run should be treated as a separate explicit submission step."*
+
+### Surface 2 — Formal packet evaluation (account required)
+
+For real deployment decisions, repeatable verdicts, integration into a pipeline:
+
+1. Create an account at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) (free beta — full access after email verification).
+2. Receive your API token.
+3. Submit a packet via `POST /v1/runs` with the `input_data.packet_inline.packet_json` wrapper around your `BDC_PACKET_V2` content. See [`../starter-prompts/prep-your-packet.md`](../starter-prompts/prep-your-packet.md) for the curl example and full API contract.
+4. Poll `GET /v1/runs/{run_id}/result` for the structured `RunResultResponse` with `trust_class`, `confidence_score`, `cautions`, `bounded_explanation`, and `non_claim`.
+
+There is no paid waitlist, no paid skip-the-queue, no enterprise-tier early access on either surface. **Full-evaluator access may require account elevation** — see the next section.
+
+### Which surface fits you
+
+| Question | Surface |
+|---|---|
+| "Is Bridge even the right tool for my workflow?" | Instant preflight (Surface 1) |
+| "I have a brief but no structured packet yet." | Instant preflight (Surface 1) |
+| "I need a structured verdict I can defend to a stakeholder." | Formal packet (Surface 2) |
+| "I want to integrate Bridge into my CI / pipeline." | Formal packet (Surface 2) — API |
+| "I have a real production system with measured metrics." | Formal packet (Surface 2) |
 
 ## Initial-tier placeholder verdict (new accounts)
 

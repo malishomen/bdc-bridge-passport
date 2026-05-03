@@ -1,6 +1,11 @@
 # What is BDC Bridge?
 
-**Short answer.** Bridge is a structured second opinion on whether your AI workflow is reaching outside its capability envelope. You hand it a packet — a description of your roles, tools, evidence, and intended behaviour. It hands back a verdict in one of four trust classes — `trustworthy`, `guarded`, `untrustworthy`, or `advisory` (governance mode). When evidence is insufficient for a content verdict, Bridge returns `untrustworthy` paired with cautions like `insufficient_empirical_evidence`; that combination is the canonical "abstention" shape — see [`../starter-prompts/interpret-the-verdict.md`](../starter-prompts/interpret-the-verdict.md).
+**Short answer.** Bridge is a structured second opinion on whether your AI workflow is reaching outside its capability envelope. It has two surfaces:
+
+- **Instant preflight** (no account, paste a brief or attach one file at [`/request-access`](https://bridge.bdc-hive.com/request-access)) — returns a *starter package*: an `Evidence basis` indicator, a `Specificity` rating, three suggested starter architecture variants (`Lean` / `Balanced` / `Guarded`) with one recommended, and clarification questions to refine. Use this when you are not yet sure whether Bridge fits your workflow.
+- **Formal packet evaluation** (account required, `POST /v1/runs` with `BDC_PACKET_V2` schema) — returns a *structured verdict* in one of four trust classes (`trustworthy`, `guarded`, `untrustworthy`, `advisory`). When evidence is insufficient for a content verdict, Bridge returns `untrustworthy` paired with cautions like `insufficient_empirical_evidence`; that combination is the canonical "abstention" shape. Use this when you have a real workflow with real metrics and need a verdict you can defend.
+
+This FAQ describes the formal packet evaluation. For the instant preflight, see [`pricing-and-access.md`](pricing-and-access.md). For verdict interpretation, see [`../starter-prompts/interpret-the-verdict.md`](../starter-prompts/interpret-the-verdict.md).
 
 ---
 
