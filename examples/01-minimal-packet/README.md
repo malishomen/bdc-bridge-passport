@@ -70,13 +70,42 @@ Anything outside these buckets canonicalises to `missing` — Bridge will read i
 
 ---
 
-## What this packet would get from Bridge
+## What this packet would get from Bridge — measured against the live evaluator
 
-> **Tier0 caveat.** On a new account routed through the `tier0` placeholder evaluator, every verdict is `guarded / confidence 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content. The "expected verdict" prediction below applies only on a full evaluator tier — see [`../../faq/pricing-and-access.md`](../../faq/pricing-and-access.md) for the elevation path.
+> **Tier0 caveat.** On a new account routed through the `tier0` placeholder evaluator, every verdict is `guarded / 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content. To see the actual evaluator response on this packet, request tier elevation at [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com); the rest of this section assumes the full `native_evaluation` evaluator path.
 
-Submitting this exact packet at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) is expected, **on a full evaluator tier**, to return a verdict in the **`guarded`** band — `trustworthy` should not be expected because the offline-replay evidence has explicit limits (no live drift measurement), and `untrustworthy` should not be expected because the hard-constraint set is honest and the self-check role is a deterministic gate. Bridge's `cautions` would surface the `open_questions` and `known_implementation_limits` from the packet.
+Submitting this exact synthetic packet via `POST /v1/runs` (with the `input_data.packet_inline.packet_json` wrapper from [`../../starter-prompts/prep-your-packet.md`](../../starter-prompts/prep-your-packet.md)) returns:
 
-This is the **healthy default** for a small two-role workflow with one measured variant. Closing the open questions and adding live-traffic measurement would be expected to move the variant's `source` toward `measured_from_raw_traces` and the verdict toward `trustworthy`.
+```json
+{
+  "evaluation_mode": "native_evaluation",
+  "evaluator": "bdc_designer_v2",
+  "trust": {
+    "trust_class": "untrustworthy",
+    "confidence_score": 0.12,
+    "confidence_band": "low",
+    "calibration_tier": "tier0"
+  },
+  "recommendation": {
+    "variant_id": "not_determined",
+    "strategy_mode": "full_hybrid_search"
+  },
+  "cautions": [
+    "insufficient_empirical_evidence",
+    "no_eligible_variant",
+    "broad_search_required",
+    "low_confidence_recommendation"
+  ],
+  "supported": false,
+  "trustworthy": false
+}
+```
+
+**This is the correct, honest behavior.** The synthetic packet describes the right *shape* — schema-valid `BDC_PACKET_V2`, candidate roles aligned with variants, hard constraints testable, an honest `source: measured` claim. But the metrics underneath the variant are placeholder numbers (`replay_set_size: 200`, `injected_violation_detection_rate: 1.0`) — they do not carry the empirical signal a real production system would. The evaluator refuses to dress up synthetic placeholder metrics as if they were real evidence, and surfaces `insufficient_empirical_evidence` + `no_eligible_variant` exactly to say so.
+
+A real packet of this shape — same two roles, same hard constraints, but with real production-trace metrics (e.g., `replay_set_size: 84000` from actual production traffic, real per-class precision numbers, real failure-mode frequency estimates) — would receive a different verdict reflecting its actual evidence quality. See [`examples/03-with-evidence-bundle/`](../03-with-evidence-bundle/) for what a richer-evidence packet *shape* looks like (note: the evaluator returns `untrustworthy` on the synthetic example-03 too, because the metrics there are also placeholder numbers; only real production data unlocks `guarded` or `trustworthy` verdicts).
+
+If you want a content verdict on your own workflow, build a packet that mirrors this shape but populated with your real measurements, and submit. The evaluator will give you back what your evidence actually supports.
 
 ---
 

@@ -48,7 +48,7 @@ If I do not declare a consent level explicitly in my notes, default to Level 0 a
 Output structure (same fields for all three levels — the wrapping format differs):
 
 1. Bridge request ID — exactly as returned (format: run_<uuid>). Skip if I do not provide one.
-2. Verdict received — one of: trustworthy / guarded / untrustworthy / abstention / placeholder (tier0). If placeholder/tier0, note that this report is about the deployment decision made anyway, not about a content verdict.
+2. Verdict received — one of: trustworthy / guarded / untrustworthy / advisory / placeholder (tier0). If the response was untrustworthy paired with cautions like insufficient_empirical_evidence / no_eligible_variant, that is Bridge's canonical "abstention" shape; report it as untrustworthy and note the cautions in the outcome notes. If placeholder/tier0, note that this report is about the deployment decision made anyway, not about a content verdict.
 3. Deployment decision — one of: deployed (full) / deployed (partial / staged rollout) / deferred / refused / other. If "other", explain in one sentence.
 4. What actually happened — plain English, 3-6 sentences. Cover:
    - what worked

@@ -29,12 +29,12 @@ body:
     id: verdict_received
     attributes:
       label: Verdict Bridge returned
-      description: Which of the four outcomes did the evaluator return on your packet? If you saw a `tier0` placeholder verdict, select "other / not sure" and explain in the outcome field below.
+      description: Which trust class did the evaluator return on your packet? If you saw `untrustworthy` paired with cautions like `insufficient_empirical_evidence` / `no_eligible_variant`, that is Bridge's canonical "abstention" shape — select `untrustworthy` and note the cautions in the outcome field below. If you saw a `tier0 placeholder` verdict (constant `guarded / 0.42`), select "other / not sure" and note that in the outcome field.
       options:
         - trustworthy
         - guarded
         - untrustworthy
-        - abstention (insufficient evidence)
+        - advisory (governance mode)
         - other / not sure
     validations:
       required: true

@@ -50,7 +50,7 @@ This is why the packet-drafting discipline in [`../starter-prompts/prep-your-pac
 
 ## Bridge does not generalise to unmeasured architectures
 
-The bounded mechanisms behind Bridge were validated on specific architectural patterns. Patterns that have not been measured against those mechanisms — wildly multi-modal, adversarial-by-design, embodied/robotic, or otherwise outside the evaluator's scope — will likely receive abstention or `guarded` verdicts with low-confidence cautions. That is the system honestly admitting its boundary, not failing.
+The bounded mechanisms behind Bridge were validated on specific architectural patterns. Patterns that have not been measured against those mechanisms — wildly multi-modal, adversarial-by-design, embodied/robotic, or otherwise outside the evaluator's scope — will likely receive `untrustworthy` with envelope-mismatch cautions or `guarded` with low-confidence cautions. That is the system honestly admitting its boundary, not failing.
 
 If you submit a packet outside the measured envelope, do not infer that "Bridge said no". Read the cautions; they will say something closer to "this packet is outside the calibrated envelope, the verdict is not load-bearing".
 

@@ -4,26 +4,20 @@ How to read what Bridge returned, what each field means, and how to decide what 
 
 ---
 
-## First: check `evaluation_mode` and `calibration_tier` before anything else
+## First: check `evaluation_mode` before interpreting anything
 
-**Before interpreting `trust.trust_class`, look at two fields in the response:**
+**Before reading `trust.trust_class`, look at `evaluation_mode`:**
 
-1. **`evaluation_mode`** — names the evaluator path that handled the packet.
-2. **`trust.calibration_tier`** — names the tier of the calibration applied to the verdict.
+| `evaluation_mode` value | What it means |
+|---|---|
+| `"placeholder"` | New-account pipeline-health response. Returns constant `guarded / 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content. **Not a content verdict.** Email [`danil@bdc-hive.com`](mailto:danil@bdc-hive.com) for tier elevation; until then, only schema acceptance is confirmed. |
+| `"native_evaluation"` | Full BDC Designer evaluator ran. Verdict reflects packet content. **Read trust block and cautions carefully.** |
+| `"governance_advisory"` | Workflow-governance mode. Returns `trust_class: advisory` with structural recommendations rather than calibrated verdict. Different reading framework — see governance-mode docs at [bdc-hive.com](https://bdc-hive.com). |
+| `"failed_intake"` / `"failed_materialization"` / `"failed_evaluator"` | The evaluator could not reach a verdict due to packet-shape, materialization, or runtime issue. Read the `intake` field for diagnosis. |
 
-If either of these reads `"placeholder"` / `"tier0"`, the response is a **pipeline-health response, not a content verdict.** Specifically:
+**If you see `placeholder`, the rest of this guide does not apply yet** — only the schema-acceptance signal is meaningful.
 
-| Field | Tier0 placeholder value | Full-evaluator value |
-|---|---|---|
-| `evaluation_mode` | `"placeholder"` | a named evaluator path (e.g., `"native_evaluation"`) |
-| `trust.calibration_tier` | `"tier0"` | `"tier1"` or higher |
-| `trust.trust_class` | constant `"guarded"` | one of `"trustworthy"` / `"guarded"` / `"untrustworthy"` (or abstention) |
-| `trust.confidence_score` | constant `0.42` | a value tied to the actual packet |
-| `cautions` | `["placeholder_evaluation"]` | packet-specific cautions |
-
-**If you see tier0 / placeholder, do not interpret the trust class as a content judgement.** The evaluator returned a constant guarded-shape response regardless of what the packet contained; it confirms only that the API pipeline is reachable and the schema was accepted. To get a content verdict, request tier elevation (see [`../faq/pricing-and-access.md`](../faq/pricing-and-access.md)) and resubmit the same packet under the full evaluator.
-
-The rest of this guide assumes you are on a full evaluator tier. If you are on `tier0`, no further interpretation applies — the only useful takeaway at that tier is "the schema was accepted and the pipeline is reachable; the verdict layer is bounded out."
+The rest of this guide assumes `evaluation_mode = "native_evaluation"`.
 
 ---
 
@@ -50,6 +44,19 @@ A successful run returns a structured response with these fields. Field names ar
 If `bounded_explanation` or `non_claim` is missing, that is a Bridge bug — open an [Issue](https://github.com/malishomen/bdc-bridge-passport/issues/new/choose).
 
 ---
+
+## Bridge has four trust classes — and how "abstention" works
+
+The `trust.trust_class` field returns one of four named values. There is **no separate `"abstention"` trust class** — what reads as abstention is `untrustworthy` paired with specific cautions naming the missing evidence.
+
+| `trust_class` | Returned when |
+|---|---|
+| `"trustworthy"` | Packet supports the claim with high-confidence, deployable winner, and calibration tier sufficient for a confident verdict. |
+| `"guarded"` | Packet supports the claim but with caveats: confidence below high, strategy requires operator judgment, calibration tier insufficient, or specific diagnostic cautions present. The verdict is bounded by the cautions. |
+| `"untrustworthy"` | Packet does not support the claim — either internally inconsistent, no eligible variant, insufficient empirical evidence, or contradictions between evidence and quality targets. **This is also how Bridge expresses "abstention" / "I cannot evaluate this" — through `untrustworthy` plus cautions like `insufficient_empirical_evidence` or `no_eligible_variant`.** |
+| `"advisory"` | Governance-mode packet — the response is structural recommendation, not a calibrated verdict. See governance-mode docs. |
+
+If you expected an abstention shape and got `untrustworthy` with `insufficient_empirical_evidence` in `cautions`, that **is** the abstention. Read the cautions to understand why the evaluator could not commit to a content verdict.
 
 ## The four verdict shapes
 
@@ -92,15 +99,20 @@ The packet contradicts itself, or the claim is not supported by the evidence in 
 
 **Do not submit a re-worded version of the same packet hoping for a better verdict.** Bridge is deterministic; the same packet returns the same verdict. The only way to change the verdict is to change either the packet (be more honest) or the architecture (close the gap).
 
-### Abstention
+### "Abstention" — `untrustworthy` with insufficient-evidence cautions
 
-The packet does not contain enough evidence to support a verdict at all. There may be no `trust.trust_class` field, or it may be marked explicitly. The `cautions` will name what is missing.
+Bridge does not have a separate `abstention` trust class. When the evaluator cannot commit to a content verdict because evidence is missing or insufficient, it returns **`untrustworthy`** paired with cautions that name what is missing — typically:
 
-**What it means.** This is by design. Bridge will not invent evidence to issue a verdict. The most common cause: at least one variant with `source: not_implemented` or `inferred_only`, no measured variant present.
+- `insufficient_empirical_evidence` — the packet's metrics do not carry enough measured signal for a calibration check.
+- `no_eligible_variant` — no variant in `tested_variants` met the eligibility threshold (e.g., variants that claim `measured` without supporting `metrics`, or all variants at `not_implemented`).
+- `broad_search_required` — the strategy mode fell back to broad search because the packet did not narrow to a recommendation.
+- `low_confidence_recommendation` — even the best-fit variant did not reach the confidence floor.
 
-**What to do.** Treat the abstention's cautions as a pre-implementation spec. Each named caution is something the next packet should resolve — measured variants where the evidence-status is now `inferred`, named-and-sized test sets, deterministic gates where there is currently only an LLM call. After the work, re-submit; the abstention should move to a `guarded` or `trustworthy` verdict.
+**What it means.** This is by design. The evaluator refuses to dress up a packet without evidence as if it had any.
 
-If `quality_targets.abstain_expected = true` was set, the abstention is the *expected* outcome — the cautions are still useful but they are not blockers.
+**What to do.** Treat the cautions as a pre-implementation spec. Each named caution names something the next packet should resolve — populate `metrics` with real measurements, move variants from `not_implemented`/`inferred` toward `measured*`, add deterministic gates where there is currently only an LLM call. After the work, re-submit; the verdict should move toward `guarded` or `trustworthy`.
+
+If `quality_targets.abstain_expected = true` was set, the `untrustworthy + insufficient_empirical_evidence` outcome is the *expected* response — the cautions are still useful as a spec, but they are not blockers in the same sense as on a packet that claimed real evidence and got contradicted.
 
 ---
 

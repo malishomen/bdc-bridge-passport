@@ -51,11 +51,17 @@ Two named examples, each with a frequency estimate against production. These gro
 
 ---
 
-## What this packet would get from Bridge
+## What this packet would get from Bridge — measured against the live evaluator
 
-> **Tier0 caveat.** On a new account routed through the `tier0` placeholder evaluator, every verdict is `guarded / confidence 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content. The "expected verdict" prediction below applies only on a full evaluator tier — see [`../../faq/pricing-and-access.md`](../../faq/pricing-and-access.md) for the elevation path.
+> **Tier0 caveat.** On a new account, every verdict is `guarded / 0.42 / placeholder_evaluation` regardless of packet content. Native-evaluator response requires tier elevation.
 
-Submitting this packet at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) is expected, **on a full evaluator tier**, to return a verdict in the **`guarded`** band — `trustworthy` should not be expected because two per-class precisions are below the declared `min_per_class_precision`, and `untrustworthy` should not be expected because the packet is internally consistent and the evidence is honestly bounded.
+Submitting this synthetic packet via `POST /v1/runs` (with the `input_data.packet_inline.packet_json` wrapper) returns the same shape as Examples 01 and 02 — `untrustworthy / 0.12 / low / cautions=[insufficient_empirical_evidence, no_eligible_variant, broad_search_required, low_confidence_recommendation]` from `bdc_designer_v2`.
+
+**Even though this packet uses the richer optional fields**, the metric values are still placeholder numbers (e.g., `production_traces_paragraphs: 84000` is declared but no actual log lines back it; `per_class_precision` numbers are made up to demonstrate the *shape*, not measurements). The evaluator's `no_eligible_variant` + `insufficient_empirical_evidence` cautions reflect this: it sees the variant metrics but cannot verify them against real evidence.
+
+**This is the correct, honest behavior.** The point of this example is to show what an evidence-rich *shape* looks like — `document_families` distribution, `failure_examples` with frequency estimates, `per_class_precision` breakdown — so a real submitter has the template for populating these fields with real numbers. With real production-trace numbers in `metrics` and `document_families`, the evaluator would actually compare per-class precision against `quality_targets.min_per_class_precision`, surface the document-family distribution shift in cautions, and return a verdict reflecting the real evidence.
+
+If you populate this template with your real production data and submit, the evaluator will give you back the verdict your evidence actually supports.
 
 Bridge's `cautions` are likely to surface:
 

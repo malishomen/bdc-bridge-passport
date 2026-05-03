@@ -1,21 +1,26 @@
 # Why Bridge might refuse (abstention as feature)
 
-Bridge will sometimes return **abstention** instead of a verdict. The packet was not rejected, the API call did not fail — Bridge read the packet and decided that issuing a verdict would be over-claiming.
-
-This page is about why that decision is the *design*, not a tool failure, and how to respond when you get an abstention.
+Bridge will sometimes refuse to issue a content verdict on your packet. The packet was not rejected, the API call did not fail — Bridge read the packet and decided that issuing a `trustworthy` or `guarded` verdict would be over-claiming. The page is about why that decision is the *design*, not a tool failure, and how to respond.
 
 ---
 
-## What abstention means
+## How Bridge expresses "abstention" — the implementation detail
 
-When Bridge abstains, the response shape is the same as a normal verdict response (you still get `evaluation_mode`, `cautions`, `non_claim`, `bounded_explanation`), but the trust block is bounded out — the evaluator declines to commit to a `trustworthy` / `guarded` / `untrustworthy` band.
+There is **no separate `abstention` trust class** in Bridge's API. The four trust classes are `trustworthy`, `guarded`, `untrustworthy`, and `advisory` (governance mode). When the evaluator cannot commit to a content verdict, it returns `trust_class: untrustworthy` paired with cautions that name the missing evidence — most commonly:
 
-Abstention surfaces in one of two ways depending on the packet:
+- `insufficient_empirical_evidence`
+- `no_eligible_variant`
+- `broad_search_required`
+- `low_confidence_recommendation`
+
+That combination — `untrustworthy + insufficient_empirical_evidence` — is **the canonical "abstention" shape**. The response is structurally complete (`evaluation_mode`, `cautions`, `non_claim`, `bounded_explanation` all present), and the variant block is `not_determined`. The packet was processed; the evaluator simply could not approve any variant against the available evidence.
+
+This shape surfaces in two situations:
 
 - **Explicit abstention** — `quality_targets.abstain_expected = true` was set in the packet, and the verdict matches the expected behaviour. This is normal for design-stage packets (see [`../examples/04-honest-abstain/`](../examples/04-honest-abstain/)).
-- **Bounded-out trust block** — the packet did not request abstention, but the evidence is insufficient to support any verdict. The trust block returns with cautions naming the missing evidence.
+- **Insufficient-evidence response** — the packet did not flag `abstain_expected`, but the evidence is insufficient to support any variant. The response carries the same shape, plus the cautions naming the gap.
 
-Either way, the packet was *processed*. Abstention is a verdict shape, not a verdict failure.
+Either way, the packet was *processed*. The "untrustworthy + insufficient evidence" verdict shape is a first-class outcome, not a tool failure.
 
 ---
 
@@ -74,14 +79,14 @@ Abstention should *not* be treated as "Bridge said no." It should be treated as 
 
 ---
 
-## When abstention is *not* the right outcome
+## When the insufficient-evidence response is *not* the right outcome
 
-If you submit a packet with measured variants, internally consistent claims, and `quality_targets` that the evidence reasonably engages with, abstention should be rare. If you receive abstention on such a packet, two things to check:
+If you submit a packet with measured variants, internally consistent claims, and `quality_targets` that the evidence reasonably engages with, the `untrustworthy + insufficient_empirical_evidence` shape should be rare. If you receive it on such a packet, two things to check:
 
-- Are you on a tier where the evaluator is producing real verdicts? (At `tier0` the placeholder evaluator returns a constant `guarded` for everything, which is *not* abstention but is not a content verdict either — see [`pricing-and-access.md`](pricing-and-access.md).)
-- Did the abstention come from packet-level inconsistency you did not notice? Run [`../starter-prompts/self-audit-before-submit.md`](../starter-prompts/self-audit-before-submit.md) on your packet; it catches the most common inconsistencies before they trigger abstention.
+- Are you on a tier where the evaluator is producing real verdicts? At `tier0` (placeholder) the evaluator returns a constant `guarded / 0.42 / placeholder_evaluation` for every packet — that is **not** the insufficient-evidence shape; it is a pipeline-health response. See [`pricing-and-access.md`](pricing-and-access.md).
+- Did the response come from packet-level inconsistency you did not notice? Run [`../starter-prompts/self-audit-before-submit.md`](../starter-prompts/self-audit-before-submit.md) on your packet; it catches the most common inconsistencies before they trigger an unexpected verdict.
 
-If the packet passes self-audit and you are on a full evaluator tier and you still receive an unexpected abstention, that is worth opening as a [Discussion](https://github.com/malishomen/bdc-bridge-passport/discussions). The expected behaviour is not abstention in that scenario, and observable deviations are the kind of signal the calibration loop is built to catch.
+If the packet passes self-audit, you are on a full evaluator tier, and you still receive an unexpected `untrustworthy + insufficient_empirical_evidence` verdict, that is worth opening as a [Discussion](https://github.com/malishomen/bdc-bridge-passport/discussions). The expected behaviour on a packet with real evidence is *not* the insufficient-evidence shape, and observable deviations are the kind of signal the calibration loop is built to catch.
 
 ---
 

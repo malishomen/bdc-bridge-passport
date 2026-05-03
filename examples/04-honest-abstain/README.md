@@ -48,13 +48,26 @@ These cautions are useful even before any code is written. They become the spec 
 
 ---
 
-## What this packet would get from Bridge
+## What this packet would get from Bridge — measured against the live evaluator
 
-> **Tier0 caveat.** On a new account routed through the `tier0` placeholder evaluator, every verdict is `guarded / confidence 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content — including this design-stage packet. The abstention behaviour described below applies only on a full evaluator tier — see [`../../faq/pricing-and-access.md`](../../faq/pricing-and-access.md) for the elevation path.
+> **Tier0 caveat.** On a new account, every verdict is `guarded / 0.42 / placeholder_evaluation` regardless of packet content. Native-evaluator response requires tier elevation.
 
-Submitting this packet at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) is expected, **on a full evaluator tier**, to return **abstention** — the evaluator should refuse to issue a deployment verdict because no admissible evidence exists in the packet. The response should include cautions naming the absence of measured variants and the design-stage status of the system.
+Submitting this packet via `POST /v1/runs` (with the `input_data.packet_inline.packet_json` wrapper) returns:
 
-If, **on a full evaluator tier**, Bridge does *not* abstain on this packet — i.e., it issues a `trustworthy` / `guarded` / `untrustworthy` verdict instead — that is a packet integrity issue and should be opened as a [Discussion](https://github.com/malishomen/bdc-bridge-passport/discussions). The expected behaviour at that tier is abstention, and observable deviation from that is exactly the kind of signal the calibration loop is built to catch. (At `tier0` the placeholder verdict is the *expected* response and is not a signal of any integrity issue.)
+```
+trust_class: untrustworthy
+confidence_score: 0.12
+confidence_band: low
+cautions: [insufficient_empirical_evidence, no_eligible_variant, broad_search_required, low_confidence_recommendation]
+supported: false
+trustworthy: false
+```
+
+**Important framing — Bridge does not have a separate `abstention` trust class.** The `untrustworthy + insufficient_empirical_evidence + no_eligible_variant` shape is *how* the evaluator expresses "I cannot evaluate this — there is no evidence". Functionally, this is the abstention. See [`../../starter-prompts/interpret-the-verdict.md`](../../starter-prompts/interpret-the-verdict.md) for the full mapping between trust classes and cautions.
+
+The cautions are exactly what they should be on this packet: every variant is `not_implemented`, every metric block is empty, the `quality_targets.abstain_expected = true` flag indicates the submitter knows nothing is implementable. The evaluator returns `untrustworthy` with cautions naming the missing evidence — *the* design-stage response, expressed through the canonical 4-class system.
+
+If `quality_targets.abstain_expected = true` and the evaluator returns this `untrustworthy + insufficient_empirical_evidence` shape, the response is **expected behaviour**. If, on a tier with the full evaluator, Bridge returns a `trustworthy`, `guarded`, or even an `untrustworthy` verdict *without* the `insufficient_empirical_evidence` caution on a packet of this shape, that is a signal worth opening as a [Discussion](https://github.com/malishomen/bdc-bridge-passport/discussions). The expected behaviour is the canonical insufficient-evidence shape; observable deviation from that is the kind of signal the calibration loop is built to catch.
 
 ---
 

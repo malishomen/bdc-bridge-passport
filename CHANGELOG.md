@@ -46,12 +46,19 @@ The minimum self-contained content required to:
 - `.github/ISSUE_TEMPLATE/packet-help.yml` — packet construction help template.
 - `.github/DISCUSSION_TEMPLATE/deployment-outcomes.yml` — ongoing outcome thread.
 
-### Pre-release gates (must all hold before tagging `v0.1.0`)
+### Pre-release gates
 
-- **Cross-reference integrity.** No public release will be tagged while any README, FAQ, CONTRIBUTING, or starter-prompt cross-reference points at a missing file.
-- **L0 pipeline smoke test (PASSED 2026-05-03).** **This is a pipeline smoke, not a verdict smoke.** All four example packets (`01-minimal-packet`, `02-multi-role-packet`, `03-with-evidence-bundle`, `04-honest-abstain`) were submitted through the live authenticated flow at `bridge.bdc-hive.com/v1/runs`. Pipeline confirmed: `POST` returns `202 Accepted` with a `run_id`; `GET /v1/runs/{id}` returns `completed`; `GET /v1/runs/{id}/result` returns a schema-conformant `RunResultResponse` payload. **Verdict-side claims (the "expected verdict" band each example README predicts) are *not* proven by L0** — new accounts currently route through a `tier0` placeholder evaluator that returns `guarded / confidence 0.42 / cautions=[placeholder_evaluation]` regardless of packet content. The example READMEs' expected verdicts apply only on the full evaluator tier (see `faq/pricing-and-access.md` for the elevation path). Future verdict-smoke (L1) on a full-evaluator tier is a separate pre-tag gate; L0 establishes only that the schema is accepted and the pipeline is reachable end-to-end.
-- **Final red-flag sweep.** Last sweep before tag must show zero hits across: internal R-codes / T-codes / EXP-IDs, mechanism taxonomy, owner-operated testbed names, family/storyai mentions, funding-source mentions, and internal infrastructure references.
+- **Cross-reference integrity (PASSED).** All README, FAQ, CONTRIBUTING, and starter-prompt cross-references resolve to present files.
+- **L0 pipeline smoke (PASSED 2026-05-03).** All four example packets accepted by `POST /v1/runs` with HTTP 202; `GET /v1/runs/{id}/result` returns schema-conformant `RunResultResponse`. Confirms schema + pipeline; not a verdict claim.
+- **L1 verdict smoke (PASSED 2026-05-03 — corrected wrapper).** All four example packets, submitted via the **`input_data.packet_inline.packet_json` wrapper** (the actual public API contract), reach the full `bdc_designer_v2` evaluator path (`evaluation_mode: native_evaluation`). Verdict baseline captured: every synthetic example returns `untrustworthy / 0.12 / low / cautions=[insufficient_empirical_evidence, no_eligible_variant, broad_search_required, low_confidence_recommendation]`. **This is the correct, honest evaluator behaviour** — synthetic packets do not carry real production evidence, so the evaluator refuses to approve them via a `guarded` or `trustworthy` verdict and surfaces specific cautions naming the gap. The example README "expected verdict" sections have been rewritten to reflect this actual behaviour rather than aspirational predictions.
+- **Trust-class enum verified.** Bridge has four trust classes — `trustworthy / guarded / untrustworthy / advisory`. There is **no separate `abstention` trust class.** What reads as abstention is `untrustworthy` paired with cautions like `insufficient_empirical_evidence`. All passport content has been corrected to reflect this canonical 4-class system.
+- **Final red-flag sweep.** Zero hits across internal R-codes / T-codes / EXP-IDs, mechanism taxonomy, owner-operated testbed names, family/storyai mentions, funding-source mentions, internal infrastructure.
 - **Voice sweep.** No `we` / `us` / `our` in body content (file names and explicitly attributed quoted speech excluded).
+- **Privacy boundary.** Level 0 outcome reports route via email only; GitHub Issues/Discussions are Level 1/2 only.
+
+### v0.1.0 ready-to-tag state
+
+All gates above hold. The `v0.1.0` tag may be applied.
 
 ### Notes
 

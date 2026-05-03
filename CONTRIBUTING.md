@@ -19,7 +19,7 @@ This is the case-acquisition channel for the Bridge research line. Each document
 You have something to share if all of the following are true:
 
 - You submitted a packet through [bridge.bdc-hive.com](https://bridge.bdc-hive.com).
-- You received a Bridge verdict (`trustworthy`, `guarded`, `untrustworthy`, or abstention).
+- You received a Bridge verdict in one of the four trust classes (`trustworthy`, `guarded`, `untrustworthy`, `advisory`) or the canonical insufficient-evidence shape (`untrustworthy` paired with cautions like `insufficient_empirical_evidence`).
 - You then made an actual deployment decision (deployed, refused, deferred, partial-rollout, etc.).
 - Some time has passed and you can describe what *actually* happened.
 

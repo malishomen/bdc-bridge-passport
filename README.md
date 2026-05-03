@@ -4,7 +4,7 @@
 
 > What you bring with you to cross BDC Bridge — packet examples, starter prompts, and the few hard rules that decide whether your AI workflow gets a `trustworthy`, `guarded`, or `untrustworthy` verdict.
 
-**BDC Bridge** is a bounded-evaluation service for agentic AI workflows. You submit a packet describing your roles, tools, and evidence; Bridge runs a deterministic evaluation and returns one of four verdicts: `trustworthy`, `guarded`, `untrustworthy`, or honest **abstention** when the evidence is insufficient.
+**BDC Bridge** is a bounded-evaluation service for agentic AI workflows. You submit a packet describing your roles, tools, and evidence; Bridge runs a deterministic evaluation and returns a verdict in one of four trust classes (`trustworthy`, `guarded`, `untrustworthy`, `advisory`). When the evidence is insufficient for a content verdict, Bridge returns `untrustworthy` paired with cautions like `insufficient_empirical_evidence` — that combination is how Bridge expresses "I cannot evaluate this." See [`starter-prompts/interpret-the-verdict.md`](starter-prompts/interpret-the-verdict.md) for the full mapping.
 
 This repository — *Passport* — is the smallest possible thing that gets you from "I have an AI workflow" to "I have a Bridge verdict and a documented reason for it."
 
@@ -12,7 +12,7 @@ This repository — *Passport* — is the smallest possible thing that gets you 
 
 ## What this repo gives you
 
-- **Examples** — synthetic packets that pass, fail, and force abstention, with a walkthrough of *why*.
+- **Examples** — synthetic packets demonstrating valid shapes (minimal, multi-role, evidence-bundle, design-stage). All four currently return `untrustworthy + insufficient_empirical_evidence` from the live evaluator because they carry placeholder metrics rather than real production evidence — a feature, not a bug. Walkthroughs explain *why* each example exists and what a real packet of that shape would do differently.
 - **Starter prompts** — Claude / GPT prompt templates that convert your project into a Bridge packet without you reading the schema cold.
 - **FAQ** — what Bridge measures, what it explicitly does *not* claim, and how to read the verdicts.
 - **A path** — submit → verdict → optional deployment-outcome report. The last step is voluntary and feeds expanded calibration.
@@ -97,7 +97,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full contract — route table, 
 
 This repository is versioned. Examples, prompts, and FAQs may evolve as Bridge does; breaking changes to packet structure are noted in [`CHANGELOG.md`](CHANGELOG.md). Pin to a tagged release if you are scripting against the example formats.
 
-Current status: **initial public draft**; the `v0.1.0` tag is pending a full-evaluator verdict smoke against the example packets. The repo is cohesive and usable in its current state — every link in this README points at a present file — but the verdict-band predictions in each `examples/*/README.md` ("expected on a full evaluator tier") are not yet verified end-to-end.
+Current status: **v0.1.0 ready to tag** — all pre-release gates passed. L0 pipeline smoke and L1 verdict smoke both confirmed against the live `bridge.bdc-hive.com` evaluator on 2026-05-03. The example READMEs document the *actual* evaluator response on each synthetic packet (an honest `untrustworthy + insufficient_empirical_evidence` shape, not aspirational predictions) and link to the API contract documentation in [`starter-prompts/prep-your-packet.md`](starter-prompts/prep-your-packet.md).
 
 ---
 

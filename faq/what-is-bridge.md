@@ -1,6 +1,6 @@
 # What is BDC Bridge?
 
-**Short answer.** Bridge is a structured second opinion on whether your AI workflow is reaching outside its capability envelope. You hand it a packet — a description of your roles, tools, evidence, and intended behaviour. It hands back a verdict — `trustworthy`, `guarded`, `untrustworthy`, or honest **abstention** when the evidence is insufficient.
+**Short answer.** Bridge is a structured second opinion on whether your AI workflow is reaching outside its capability envelope. You hand it a packet — a description of your roles, tools, evidence, and intended behaviour. It hands back a verdict in one of four trust classes — `trustworthy`, `guarded`, `untrustworthy`, or `advisory` (governance mode). When evidence is insufficient for a content verdict, Bridge returns `untrustworthy` paired with cautions like `insufficient_empirical_evidence`; that combination is the canonical "abstention" shape — see [`../starter-prompts/interpret-the-verdict.md`](../starter-prompts/interpret-the-verdict.md).
 
 ---
 
@@ -24,7 +24,7 @@ Concretely:
 
 Most production AI systems fail not because the model was wrong, but because *something acted confidently outside the evidence boundary*. An agent answered a question it should have refused. A workflow shipped a recommendation that was not backed by a check it claimed to run.
 
-Bridge encodes one rule into production code: **no claim, no deploy** — refuse to recommend when the evidence is insufficient. If you submit an empty manifest, you get abstention, not a guess. If you ship without that abstention rule, the cost shows up later, often in production, often quietly.
+Bridge encodes one rule into production code: **no claim, no deploy** — refuse to recommend when the evidence is insufficient. If you submit an empty packet, you get `untrustworthy + insufficient_empirical_evidence + no_eligible_variant` cautions — Bridge's canonical "abstention" shape, not a guess. If you ship without that abstention rule, the cost shows up later, often in production, often quietly.
 
 The design is opinionated. If your tooling philosophy is "always return something," Bridge is not your friend. If your philosophy is "honest answers, including 'I don't know,'" it might be.
 

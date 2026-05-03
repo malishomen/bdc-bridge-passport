@@ -16,12 +16,16 @@ The submitted packet goes through an evaluator that composes a small number of b
 
 Determinism is a load-bearing property here. Without it, the verdict is a coin flip dressed up as evaluation, and Bridge would be lying about what its outputs mean.
 
-## 3. The verdict has four shapes
+## 3. The verdict has four trust classes plus an insufficient-evidence shape
+
+The `trust.trust_class` field returns one of four named values:
 
 - **`trustworthy`** — the packet supports the claim within its bounded evidence. Not a certification; not a guarantee. A bounded "yes, given what you submitted."
 - **`guarded`** — the packet supports the claim *with caveats*. Specific cautions are returned in the result, naming what is uncertain and why.
-- **`untrustworthy`** — the packet contradicts itself, or the claim is not supported by the evidence in the packet. Read the cautions before treating this as a "Bridge said no" — it usually means the packet has internal inconsistencies, not that the workflow itself is bad.
-- **Abstention** — the packet does not contain enough evidence to support a verdict at all. This is not a tool failure. It is the design choice. Bridge will not invent evidence to fill a gap.
+- **`untrustworthy`** — the packet contradicts itself, or the claim is not supported by the evidence in the packet. Read the cautions before treating this as a "Bridge said no" — it usually means the packet has internal inconsistencies or insufficient evidence, not that the workflow itself is bad.
+- **`advisory`** — governance-mode response. Returns structural recommendations rather than a calibrated verdict. See governance-mode docs.
+
+When the evaluator cannot commit to a content verdict because evidence is missing, it returns **`untrustworthy`** paired with cautions like `insufficient_empirical_evidence` and `no_eligible_variant`. That combination is Bridge's canonical "abstention" shape — a first-class outcome, by design. Bridge will not invent evidence to fill a gap. See [`../starter-prompts/interpret-the-verdict.md`](../starter-prompts/interpret-the-verdict.md) for the full mapping.
 
 ## 4. The result names what it is bounded to
 

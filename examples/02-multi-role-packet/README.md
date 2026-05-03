@@ -70,11 +70,15 @@ Generic hedging ("some limitations apply") would not. Bridge cannot reason about
 
 ---
 
-## What this packet would get from Bridge
+## What this packet would get from Bridge — measured against the live evaluator
 
-> **Tier0 caveat.** On a new account routed through the `tier0` placeholder evaluator, every verdict is `guarded / confidence 0.42 / cautions=["placeholder_evaluation"]` regardless of packet content. The "expected verdict" prediction below applies only on a full evaluator tier — see [`../../faq/pricing-and-access.md`](../../faq/pricing-and-access.md) for the elevation path.
+> **Tier0 caveat.** On a new account, every verdict is `guarded / 0.42 / placeholder_evaluation` regardless of packet content. The native evaluator response below requires tier elevation; see [`../../faq/pricing-and-access.md`](../../faq/pricing-and-access.md).
 
-Submitting this packet at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) is expected, **on a full evaluator tier**, to return a verdict in the **`guarded`** band — `trustworthy` should not be expected because (a) `supported_claim_rate` is below the `quality_targets` threshold for both variants, and (b) the reviewer role is `inferred`, not measured. `untrustworthy` should not be expected because the packet is internally consistent and honest about its boundaries.
+Submitting this synthetic packet via `POST /v1/runs` (with the `input_data.packet_inline.packet_json` wrapper) returns the same shape as Example 01 — `untrustworthy / 0.12 / low / cautions=[insufficient_empirical_evidence, no_eligible_variant, broad_search_required, low_confidence_recommendation]` from `bdc_designer_v2`.
+
+**The two-variant comparison narrative in this README is descriptive, not predictive.** The point of this example is the *shape* of a multi-variant packet: how to declare `candidate_roles`, how to name two variants and align their `roles` arrays, how to populate `metrics` per variant. The evaluator does not approve the variants because their metric values are placeholders, not real production-trace numbers — and that refusal is exactly what the evaluator should do on placeholder evidence.
+
+What a real two-variant packet would do *if* both variants had real measurements (e.g., `supported_claim_rate` computed over a real evaluation corpus rather than declared as a literal): the evaluator would compare the variants, surface the gap to `quality_targets.supported_claim_rate_min`, and return a verdict band reflecting actual evidence quality. The shape this example demonstrates is the *input* to that real evaluation.
 
 Bridge's `cautions` are likely to surface:
 

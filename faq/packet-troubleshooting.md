@@ -70,11 +70,11 @@ Read the `cautions` carefully. The most common reasons for a healthy packet to r
 
 `guarded` is the **healthy default** for many real packets. Treating it as a failure is one of the most common reading mistakes — see [`../starter-prompts/interpret-the-verdict.md`](../starter-prompts/interpret-the-verdict.md).
 
-### "I expected `guarded` but got abstention (and I am on a full evaluator tier)"
+### "I expected `guarded` but got `untrustworthy` with `insufficient_empirical_evidence` cautions (full evaluator tier)"
 
-Run [`../starter-prompts/self-audit-before-submit.md`](../starter-prompts/self-audit-before-submit.md) on your packet. The most common cause: a `tested_variants[].source = "measured"` claim with empty or missing `metrics` — Bridge sees the inconsistency and bounds out the trust block.
+This is Bridge's canonical "abstention" shape — the evaluator could not find enough evidence to commit to a content verdict. Run [`../starter-prompts/self-audit-before-submit.md`](../starter-prompts/self-audit-before-submit.md) on your packet. The most common cause: a `tested_variants[].source = "measured"` claim with empty or missing `metrics` — the evaluator sees the inconsistency and surfaces `no_eligible_variant`.
 
-See [`why-bridge-might-refuse.md`](why-bridge-might-refuse.md) for the full abstention framework.
+See [`why-bridge-might-refuse.md`](why-bridge-might-refuse.md) for the full insufficient-evidence framework.
 
 ### "I always get `guarded / 0.42 / placeholder_evaluation` regardless of packet content"
 
@@ -85,7 +85,7 @@ You are on `tier0` placeholder. This is the new-account default and is not a ver
 Two things to check:
 
 1. **Are the field values literally what you intended?** Run a JSON parser on your `packet.json` and read it back; it is surprisingly common for a packet to ship with a typo (e.g., `"measure"` instead of `"measured"` — which canonicalises to `missing`).
-2. **Is the workflow the schema is designed for?** Bridge's calibration covers a measured surface of architectural patterns. Workflows outside that surface — multi-modal, agentic-recursive, embodied — receive verdicts that are bounded out or abstain. The verdict not making sense may be a signal that the workflow is outside the calibrated envelope.
+2. **Is the workflow the schema is designed for?** Bridge's calibration covers a measured surface of architectural patterns. Workflows outside that surface — multi-modal, agentic-recursive, embodied — receive verdicts that are bounded out (typically `untrustworthy` with envelope-mismatch cautions). The verdict not making sense may be a signal that the workflow is outside the calibrated envelope.
 
 ---
 

@@ -12,7 +12,27 @@ The prompt is opinionated: it asks the assistant to be honest about evidence lim
 2. Paste your own project description in the spot marked `<<<paste your project here>>>`.
 3. Iterate: the assistant will draft `packet.json`; review for honesty before submitting.
 4. Validate the output against [`examples/01-minimal-packet/`](../examples/01-minimal-packet/) for shape.
-5. Submit at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup).
+5. Submit via the authenticated `/v1/runs` API (see *API contract* below) or through the [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup) flow.
+
+## API contract — how the packet is wrapped on submission
+
+Bridge's `POST /v1/runs` endpoint expects the packet wrapped under `input_data.packet_inline.packet_json`. The minimal `curl` shape is:
+
+```bash
+TOKEN="bdc_..."   # your Bridge API token
+curl -X POST https://bridge.bdc-hive.com/v1/runs \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d "$(jq -n --argjson p "$(cat packet.json)" \
+        '{input_data: {packet_inline: {packet_json: $p}}, metadata: {source: "passport-example"}}')"
+```
+
+The response returns `202 Accepted` with a `run_id`. Poll `GET /v1/runs/{run_id}/result` to fetch the verdict once `status` reaches `completed`.
+
+**The wrapper is mandatory.** Submitting the packet content directly as `input_data` (without the `packet_inline.packet_json` wrap) routes through the `placeholder` evaluator path and returns a constant `guarded / 0.42 / placeholder_evaluation` response — that means "the schema was accepted but the evaluator could not materialize the packet to disk", not a content verdict.
+
+If you submit through the web UI at [bridge.bdc-hive.com/signup](https://bridge.bdc-hive.com/signup), the UI handles the wrapper for you.
 
 ---
 
@@ -21,7 +41,7 @@ The prompt is opinionated: it asks the assistant to be honest about evidence lim
 ```
 You are helping me prepare a BDC Bridge packet.
 
-Bridge is a bounded-evaluation service for AI workflows: I describe my workflow as a single structured `packet.json` document, submit it through the authenticated flow at bridge.bdc-hive.com/signup, and receive a deterministic verdict (`trustworthy`, `guarded`, `untrustworthy`, or honest abstention).
+Bridge is a bounded-evaluation service for AI workflows: I describe my workflow as a single structured `packet.json` document, submit it through the authenticated flow at bridge.bdc-hive.com/signup, and receive a deterministic verdict in one of four trust classes (`trustworthy`, `guarded`, `untrustworthy`, `advisory`). Insufficient-evidence packets receive `untrustworthy` paired with cautions like `insufficient_empirical_evidence` — that combination is Bridge's canonical "abstention" shape.
 
 I will paste my project description below. Your job is to produce a single packet.json document that follows the BDC_PACKET_V2 schema:
 
